@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sms scanner — SMS parser, OTP extractor &amp; spam scorer CLI</title>
+<meta name="description" content="Scan an sms inbox export: extract OTP codes, score spam with keyword rules and generate forward rules from a CSV. Try the live before/after sms inbox simulator.">
+<link rel="canonical" href="https://zeeekh35k.github.io/sms/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:title" content="sms scanner — SMS parser, OTP extractor &amp; spam scorer CLI">
+<meta property="og:description" content="Parse an sms inbox CSV: OTP extraction, keyword spam scoring and forward-rule generation — no phone required.">
+<meta property="og:url" content="https://zeeekh35k.github.io/sms/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="sms scanner — SMS parser, OTP extractor &amp; spam scorer CLI">
+<meta name="twitter:description" content="12 messages | 3 OTP | 2 spam | top: +1 555 0100 (OTP)">
+<meta name="theme-color" content="#050a06">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SMS","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","description":"SMS toolkit: parse messages, extract OTP codes, score spam and generate forward rules from a CSV inbox.","keywords":"sms","url":"https://zeeekh35k.github.io/sms/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"softwareVersion":"1.0","license":"https://opensource.org/licenses/MIT"}
+</script>
+<style>
+  :root{
+    --bg:#050a06; --panel:#0a140c; --panel-2:#0d1a0f; --line:#1a321e;
+    --green:#42f58a; --green-2:#1fbf63; --red:#ff5d6c; --amber:#ffd166;
+    --text:#e8fff0; --muted:#7ea58c;
+    --mono:'DM Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:'Manrope',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;
+    background-image:radial-gradient(700px 420px at 50% -80px,rgba(66,245,138,.16),transparent 65%),repeating-linear-gradient(0deg,rgba(66,245,138,.025) 0 1px,transparent 1px 4px);}
+  a{color:inherit}
+  .mono{font-family:var(--mono)}
+  .wrap{max-width:980px;margin:0 auto;padding:0 22px}
+  /* top */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(5,10,6,.85);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .topbar .inner{max-width:980px;margin:0 auto;padding:0 22px;height:62px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:15px;letter-spacing:.04em;text-decoration:none}
+  .brand i{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 2.2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .social{display:flex;gap:8px}
+  .social a,.social button{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;transition:.2s}
+  .social a:hover,.social button:hover{border-color:var(--green);color:var(--green)}
+  .social svg{display:block}
+  /* hero */
+  .hero{padding:58px 0 26px;text-align:center}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);border:1px solid rgba(66,245,138,.32);background:rgba(66,245,138,.07);border-radius:999px;padding:6px 13px}
+  h1{font-size:clamp(34px,5.6vw,58px);line-height:1.05;letter-spacing:-.035em;margin:20px auto 16px;max-width:18ch;font-weight:800}
+  h1 em{font-style:normal;color:var(--green);font-family:var(--mono);font-weight:500;letter-spacing:-.02em}
+  .lede{color:var(--muted);font-size:17px;max-width:60ch;margin:0 auto 24px}
+  .cta-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:11px;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.2s;font-family:var(--sans)}
+  .btn-primary{background:var(--green);color:#04140a}
+  .btn-primary:hover{box-shadow:0 0 0 4px rgba(66,245,138,.16);transform:translateY(-1px)}
+  .btn-ghost{border-color:var(--line);background:var(--panel);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--green);color:var(--green)}
+  .term{max-width:620px;margin:0 auto;text-align:left;background:#060f08;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 26px 60px rgba(0,0,0,.5)}
+  .term-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .term-bar span{width:9px;height:9px;border-radius:50%;background:#1c3a23}.term-bar span:first-child{background:var(--green)}
+  .term-bar em{margin-left:auto;font-family:var(--mono);font-size:11px;font-style:normal;color:var(--muted)}
+  .term pre{margin:0;padding:15px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.8;overflow-x:auto;color:#d5f7e0}
+  .term .p{color:var(--green)} .term .s{color:var(--amber)} .term .o{color:#6f9a7e}
+  .term-foot{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .copy-btn{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);background:rgba(66,245,138,.08);border:1px solid rgba(66,245,138,.3);border-radius:7px;padding:6px 10px;cursor:pointer;transition:.2s}
+  .copy-btn:hover{background:rgba(66,245,138,.18)}
+  .sample-line{max-width:620px;margin:12px auto 0;font-family:var(--mono);font-size:12px;color:var(--green);border:1px dashed rgba(66,245,138,.32);background:rgba(66,245,138,.05);border-radius:10px;padding:9px 13px;white-space:nowrap;overflow-x:auto;text-align:left}
+  section{padding:64px 0}
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--green);margin-bottom:8px;text-align:center}
+  h2{font-size:clamp(27px,3.6vw,40px);letter-spacing:-.03em;line-height:1.1;margin:0 0 10px;text-align:center;font-weight:800}
+  .sec-sub{color:var(--muted);text-align:center;max-width:62ch;margin:0 auto 28px;font-size:15px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:linear-gradient(180deg,var(--panel),rgba(10,20,12,.5));border:1px solid var(--line);border-radius:16px;padding:20px}
+  .card .tagline{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--green);text-transform:uppercase;margin-bottom:10px}
+  .card h3{margin:0 0 7px;font-size:16.5px;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  /* scanner */
+  .scanner{background:linear-gradient(180deg,#0a140c,#071009);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+  .scanner-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .scanner-bar .title{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .scanner-bar .title b{color:var(--green);font-weight:500}
+  .scanner-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .summary{font-family:var(--mono);font-size:12px;color:var(--green);padding:10px 18px;border-bottom:1px solid var(--line);background:rgba(66,245,138,.04);overflow-x:auto;white-space:nowrap}
+  .summary.idle{color:var(--muted)}
+  .scanner-grid{display:grid;grid-template-columns:1fr 1fr;min-height:430px}
+  .inbox{border-right:1px solid var(--line);max-height:520px;overflow:auto}
+  .msg{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid rgba(26,50,30,.65);padding:12px 16px;color:var(--text);cursor:pointer;font-family:var(--sans);transition:.15s}
+  .msg:hover{background:rgba(66,245,138,.04)}
+  .msg.active{background:rgba(66,245,138,.08);box-shadow:inset 3px 0 0 var(--green)}
+  .msg-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:3px}
+  .msg-from{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+  .msg-badge{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:5px;border:1px solid var(--line);color:var(--muted)}
+  .msg-badge.otp{color:#04140a;background:var(--green);border-color:var(--green)}
+  .msg-badge.spam{color:#1b0407;background:var(--red);border-color:var(--red)}
+  .msg-badge.normal{color:var(--muted)}
+  .msg-text{font-size:13.5px;line-height:1.45;color:#cfe9d8}
+  .inspect{padding:18px;display:flex;flex-direction:column;gap:14px;max-height:520px;overflow:auto}
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ba-box{background:#06100a;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .ba-box .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+  .ba-box .lbl b{color:var(--green);font-weight:500}
+  .raw{font-family:var(--mono);font-size:12px;line-height:1.6;color:#d7eedf;word-break:break-word}
+  .kv{display:grid;gap:8px}
+  .kv-row{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;border-bottom:1px dashed rgba(26,50,30,.8);padding-bottom:7px}
+  .kv-row:last-child{border-bottom:0;padding-bottom:0}
+  .kv-row span{color:var(--muted);font-family:var(--mono);font-size:11px}
+  .kv-row b{font-family:var(--mono);font-size:12.5px;font-weight:500;text-align:right;word-break:break-word}
+  .kv-row b.otp{color:var(--green)} .kv-row b.spam{color:var(--red)} .kv-row b.normal{color:var(--text)}
+  .meter{height:7px;background:#0d2214;border-radius:99px;overflow:hidden;margin-top:6px}
+  .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--red));border-radius:99px;transition:width .35s}
+  .hits{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .hit{font-family:var(--mono);font-size:10px;color:var(--red);border:1px solid rgba(255,93,108,.35);background:rgba(255,93,108,.07);padding:2px 6px;border-radius:5px}
+  .hit.none{color:var(--muted);border-color:var(--line);background:transparent}
+  .rule-out{margin:0 18px 18px;background:#06100a;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .rule-out header{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .rule-out pre{margin:0;font-family:var(--mono);font-size:11px;line-height:1.65;color:#bfe3cc;overflow-x:auto}
+  /* ecosystem */
+  .eco{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .eco-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+  .eco-head h3{margin:0;font-size:15px}
+  .eco-head span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .eco-tools{display:flex;gap:8px}
+  .eco-tools input,.eco-tools select{background:#060f08;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 10px;font-size:12px;font-family:var(--mono);outline:none}
+  .eco-tools input:focus,.eco-tools select:focus{border-color:var(--green)}
+  .eco-row{display:grid;grid-template-columns:170px 1fr 96px 70px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #142718;font-size:13px}
+  .eco-row:first-child{border-top:0}
+  .eco-name{font-family:var(--mono);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .eco-bar{height:7px;border-radius:99px;background:#0d2114;overflow:hidden}
+  .eco-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green-2),var(--green));border-radius:99px}
+  .eco-stars{text-align:right;font-family:var(--mono);font-size:12px;color:var(--green)}
+  .eco-idx{text-align:right;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  /* faq + footer */
+  .faq{display:grid;gap:10px;max-width:780px;margin:0 auto}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:0 18px}
+  details[open]{border-color:rgba(66,245,138,.4)}
+  summary{cursor:pointer;list-style:none;padding:15px 0;font-weight:700;display:flex;justify-content:space-between;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:'+';font-family:var(--mono);color:var(--green)}
+  details[open] summary::after{content:'–'}
+  details p{margin:0 0 15px;color:var(--muted);font-size:14.5px}
+  footer{border-top:1px solid var(--line);padding:28px 0 42px;color:var(--muted);font-size:13px}
+  footer .inner{max-width:980px;margin:0 auto;padding:0 22px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+  footer a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+  footer a:hover{color:var(--green)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--green);color:#04140a;font-family:var(--mono);font-size:12px;font-weight:500;padding:10px 16px;border-radius:9px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:820px){
+    .cards{grid-template-columns:1fr}
+    .scanner-grid{grid-template-columns:1fr}
+    .inbox{border-right:0;border-bottom:1px solid var(--line);max-height:320px}
+    .ba{grid-template-columns:1fr}
+    .eco-row{grid-template-columns:110px 1fr 80px}
+    .eco-idx{display:none}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="inner">
+    <a class="brand" href="#top"><i></i>sms://scanner</a>
+    <nav class="social" aria-label="Community links">
+      <a href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe" title="Telegram @yyexe">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.94 4.3 18.6 20.1c-.25 1.1-.9 1.37-1.82.85l-5.03-3.7-2.43 2.34c-.27.27-.5.5-1.02.5l.36-5.14L18.1 6.4c.4-.36-.09-.56-.63-.2L6.6 13.3l-4.97-1.55c-1.08-.34-1.1-1.08.23-1.6L20.62 2.7c.9-.33 1.69.2 1.32 1.6z"/></svg>
+      </a>
+      <button type="button" class="discord" data-copy="yyexee" title="Discord: yyexee (click to copy)" aria-label="Copy Discord username yyexee">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><title>Discord: yyexee (click to copy)</title><path fill="currentColor" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.3 18.3 0 0 0-5.5 0c-.16-.39-.4-.87-.61-1.25a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .09-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29c.05.04.05.11-.01.13-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.56-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="badge">SMS CLI · CSV inbox · no phone needed</span>
+      <h1>Read any <em>sms</em> inbox like a terminal scanner</h1>
+      <p class="lede">SMS is a small command-line toolkit: point it at an exported inbox CSV and it pulls out verification codes, scores every message for spam with readable keyword rules, and writes forward rules you can act on.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#demo">▶ Run the inbox simulator</a>
+        <a class="btn btn-ghost" href="https://github.com/zeeekh35k/sms" target="_blank" rel="noopener">Source on GitHub</a>
+      </div>
+      <div class="term" aria-label="Quick start terminal">
+        <div class="term-bar"><span></span><span></span><span></span><em>bash — sms</em></div>
+<pre><span class="p">$</span> git clone https://github.com/zeeekh35k/sms
+<span class="p">$</span> cd sms
+<span class="p">$</span> pip install -r requirements.txt
+<span class="p">$</span> python -m sms scan
+
+<span class="o"># sample output</span>
+<span class="s">12 messages | 3 OTP | 2 spam | top: +1 555 0100 (OTP)</span></pre>
+        <div class="term-foot"><span>Quick start · 4 commands</span><button class="copy-btn" data-copy="git clone https://github.com/zeeekh35k/sms&#10;cd sms&#10;pip install -r requirements.txt&#10;python -m sms scan">Copy</button></div>
+      </div>
+      <div class="sample-line">12 messages | 3 OTP | 2 spam | top: +1 555 0100 (OTP)</div>
+    </div>
+  </section>
+
+  <section id="features" style="padding-top:26px">
+    <div class="wrap">
+      <div class="kicker">What it does</div>
+      <h2>Three passes over every message</h2>
+      <p class="sec-sub">Deterministic rules, no network calls, no phone attached. Export once from your phone and scan forever.</p>
+      <div class="cards">
+        <article class="card">
+          <div class="tagline">Pass 01 · extract</div>
+          <h3>OTP / verification-code extraction</h3>
+          <p>Finds 4–8 digit codes next to “code” or “OTP”, plus formats like <span class="mono">G-583920</span>, and tags the sender that delivers them.</p>
+        </article>
+        <article class="card">
+          <div class="tagline">Pass 02 · score</div>
+          <h3>Spam score with keyword rules</h3>
+          <p>Weighted keyword hits — prize bait, urgency, account-suspension threats, shortened links — produce a transparent score per message.</p>
+        </article>
+        <article class="card">
+          <div class="tagline">Pass 03 · route</div>
+          <h3>Forward-rule generator (CSV)</h3>
+          <p>Turns scan results into a rule sheet: OTP senders forward to your vault, spam senders go to quarantine, everything else stays put.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" style="padding-top:22px">
+    <div class="wrap">
+      <div class="kicker">Live demo · before / after simulator</div>
+      <h2>Scan a 12-message inbox</h2>
+      <p class="sec-sub">Pick a message on the left to see the raw text (before) and the parsed result (after). Hit <b>Run full scan</b> to classify all 12 and generate forward rules.</p>
+      <div class="scanner">
+        <div class="scanner-bar">
+          <div class="title"><b>inbox.csv</b> · 12 rows · columns: from, text</div>
+          <div class="scanner-actions">
+            <button class="btn btn-primary" id="run-scan" type="button" style="padding:9px 14px;font-size:13px">Run full scan</button>
+            <button class="btn btn-ghost" id="reset-scan" type="button" style="padding:9px 14px;font-size:13px">Reset</button>
+          </div>
+        </div>
+        <div class="summary idle" id="summary" aria-live="polite">Idle · select a message or run the full scan</div>
+        <div class="scanner-grid">
+          <div class="inbox" id="inbox" role="listbox" aria-label="Sample SMS inbox"></div>
+          <div class="inspect" id="inspect" aria-live="polite"></div>
+        </div>
+        <div class="rule-out">
+          <header><span>forward-rules.csv · generated after scan</span><button class="copy-btn" id="copy-rules" type="button">Copy rules</button></header>
+          <pre id="rules-out">Run the full scan to generate forward rules.</pre>
+        </div>
+      </div>
+
+      <div class="eco" id="eco">
+        <div class="eco-head">
+          <h3>Ecosystem snapshot · <span class="mono">data/sms.csv</span> · <span id="eco-count">5</span> projects</h3>
+          <div class="eco-tools">
+            <input id="eco-filter" type="search" placeholder="Filter…" aria-label="Filter ecosystem projects">
+            <select id="eco-sort" aria-label="Sort ecosystem projects">
+              <option value="stars">Sort: stars</option>
+              <option value="name">Sort: name</option>
+            </select>
+          </div>
+        </div>
+        <div id="eco-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:22px">
+    <div class="wrap">
+      <div class="kicker">FAQ</div>
+      <h2>Common questions</h2>
+      <div class="faq" style="margin-top:24px">
+        <details open><summary>What can this SMS CLI do?</summary><p>It parses SMS exports from a CSV, extracts OTP and verification codes, scores spam with keyword rules and generates forward rules. The sample inbox above mirrors the bundled demo: 12 messages, 3 OTP, 2 spam, top sender +1 555 0100 (OTP).</p></details>
+        <details><summary>Does it need a phone?</summary><p>No. It works on a CSV export with <span class="mono">from,text</span> style columns, so you can run it on a laptop or in CI without touching a handset.</p></details>
+        <details><summary>How is spam scored?</summary><p>Each keyword family has a small weight (for example “gift card” or “urgent” adds 2, “claim” adds 1, a shortened or <span class="mono">.xyz</span> link adds 2). A message scoring 3 or more is flagged as spam.</p></details>
+        <details><summary>Is the OTP extraction safe to trust?</summary><p>It is a deterministic regex pass — always eyeball the extracted code before using it. The output lists the exact matched message and sender so you can verify at a glance.</p></details>
+        <details><summary>Is this investment advice?</summary><p>No. Educational use only.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <span>© 2026 SMS · <a href="https://github.com/zeeekh35k/sms" target="_blank" rel="noopener">github.com/zeeekh35k/sms</a></span>
+    <span>Educational use only. Not investment advice.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="repo-data">
+[{"name":"novu","stars":40000,"tag":"sms"},{"name":"SmsForwarder","stars":29000,"tag":"sms"},{"name":"logto","stars":15000,"tag":"sms"},{"name":"SMSBoom","stars":15000,"tag":"sms"},{"name":"kratos","stars":14000,"tag":"sms"}]
+</script>
+<script>
+(function(){
+  'use strict';
+  var REPOS = JSON.parse(document.getElementById('repo-data').textContent);
+  var $ = function(id){ return document.getElementById(id); };
+
+  var MESSAGES = [
+    {id:1,  from:'+1 555 0100', text:'Your verification code is 482913. Valid for 10 minutes.'},
+    {id:2,  from:'+1 555 0142', text:'Your OTP for login is 771204. Do not share it with anyone.'},
+    {id:3,  from:'+1 555 0100', text:'G-583920 is your Google verification code.'},
+    {id:4,  from:'+1 555 0177', text:'You have won a $500 gift card! Claim now at bit.ly/claim-prize'},
+    {id:5,  from:'+1 555 0199', text:'URGENT: Your account is suspended. Verify now at secure-login.xyz'},
+    {id:6,  from:'+1 555 0163', text:'Your package will arrive today between 2-4 PM.'},
+    {id:7,  from:'+1 555 0121', text:'Hey, are we still on for dinner at 7?'},
+    {id:8,  from:'+1 555 0188', text:'Your appointment is confirmed for Monday 10:30 AM.'},
+    {id:9,  from:'+1 555 0134', text:'Reminder: payment of $42.50 received. Thank you.'},
+    {id:10, from:'+1 555 0155', text:'Your monthly statement is ready to view in the app.'},
+    {id:11, from:'+1 555 0170', text:'Your table for 4 is confirmed at 8 PM.'},
+    {id:12, from:'+1 555 0106', text:'Meeting moved to 3 PM in room B.'}
+  ];
+
+  var SPAM_RULES = [
+    {re:/\bwon\b/i, w:1, label:'won'},
+    {re:/gift\s*card/i, w:2, label:'gift card'},
+    {re:/\bclaim\b/i, w:1, label:'claim'},
+    {re:/bit\.ly|tinyurl|\.xyz|secure-login/i, w:2, label:'suspicious link'},
+    {re:/\burgent\b/i, w:2, label:'urgent'},
+    {re:/\bsuspended\b|\bblocked\b/i, w:2, label:'suspended'},
+    {re:/verify\s+now/i, w:2, label:'verify now'},
+    {re:/\bprize\b|\bwinner\b/i, w:1, label:'prize'},
+    {re:/\bfree\b|\bcash\b/i, w:1, label:'bait word'}
+  ];
+
+  function parseMessage(m){
+    var otp = null;
+    var g = m.text.match(/\bG-(\d{6})\b/);
+    if (g) { otp = g[1]; }
+    else {
+      var c = m.text.match(/\b(?:code|otp)\b[^0-9]{0,20}(\d{4,8})\b/i);
+      if (c) otp = c[1];
+    }
+    var hits = [], score = 0;
+    SPAM_RULES.forEach(function(r){
+      if (r.re.test(m.text)) { hits.push(r.label); score += r.w; }
+    });
+    var type = otp ? 'otp' : (score >= 3 ? 'spam' : 'normal');
+    if (type === 'otp' && score >= 3) type = 'otp';
+    var action = type === 'otp' ? 'forward:otp-vault' : (type === 'spam' ? 'quarantine' : 'keep');
+    return {msg:m, otp:otp, hits:hits, score:score, type:type, action:action};
+  }
+  var RESULTS = MESSAGES.map(parseMessage);
+  var selected = RESULTS[0].msg.id;
+  var scanned = false;
+
+  var timer = null;
+  function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(timer); timer = setTimeout(function(){ t.classList.remove('show'); }, 1900); }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function copyText(text, ok){
+    function fb(){ var ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.left='-9999px'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); toast(ok); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ toast(ok); }).catch(fb); else fb();
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var v = el.getAttribute('data-copy');
+      copyText(v, el.classList.contains('discord') ? 'Discord copied: ' + v : 'Copied to clipboard');
+    });
+  });
+
+  function summaryLine(){
+    var otp = RESULTS.filter(function(r){ return r.type === 'otp'; }).length;
+    var spam = RESULTS.filter(function(r){ return r.type === 'spam'; }).length;
+    var counts = {};
+    RESULTS.forEach(function(r){
+      var c = counts[r.msg.from] || (counts[r.msg.from] = {n:0, types:{}});
+      c.n++; c.types[r.type] = (c.types[r.type] || 0) + 1;
+    });
+    var top = Object.keys(counts).sort(function(a,b){ return counts[b].n - counts[a].n || a.localeCompare(b); })[0];
+    var topType = counts[top].types.otp ? 'OTP' : (counts[top].types.spam ? 'SPAM' : 'NORMAL');
+    return RESULTS.length + ' messages | ' + otp + ' OTP | ' + spam + ' spam | top: ' + top + ' (' + topType + ')';
+  }
+
+  function renderInbox(){
+    $('inbox').innerHTML = RESULTS.map(function(r){
+      var badge = scanned ? '<span class="msg-badge ' + r.type + '">' + r.type.toUpperCase() + '</span>' : '';
+      return '<button type="button" role="option" aria-selected="' + (r.msg.id === selected) + '" class="msg' + (r.msg.id === selected ? ' active' : '') + '" data-id="' + r.msg.id + '">' +
+        '<div class="msg-top"><span class="msg-from">' + esc(r.msg.from) + '</span>' + badge + '</div>' +
+        '<div class="msg-text">' + esc(r.msg.text) + '</div></button>';
+    }).join('');
+    $('inbox').querySelectorAll('.msg').forEach(function(b){
+      b.addEventListener('click', function(){ selected = parseInt(b.getAttribute('data-id'), 10); renderInbox(); renderInspect(); });
+    });
+  }
+
+  function renderInspect(){
+    var r = RESULTS.filter(function(x){ return x.msg.id === selected; })[0];
+    var show = scanned || r;
+    var typeLabel = r.type === 'otp' ? 'OTP DETECTED' : (r.type === 'spam' ? 'SPAM' : 'NORMAL');
+    var hitsHtml = r.hits.length ? r.hits.map(function(h){ return '<span class="hit">' + esc(h) + '</span>'; }).join('') : '<span class="hit none">no keyword hits</span>';
+    var pct = Math.min(100, r.score * 10);
+    $('inspect').innerHTML =
+      '<div class="ba">' +
+        '<div class="ba-box"><div class="lbl"><span>Before · raw</span><b>#' + r.msg.id + '</b></div><div class="raw">' + esc(r.msg.text) + '</div></div>' +
+        '<div class="ba-box"><div class="lbl"><span>After · parsed</span><b style="color:' + (r.type === 'otp' ? 'var(--green)' : r.type === 'spam' ? 'var(--red)' : 'var(--muted)') + '">' + typeLabel + '</b></div>' +
+          '<div class="raw" style="font-family:var(--sans)">' +
+            (r.otp ? 'Code <b class="mono" style="color:var(--green)">' + esc(r.otp) + '</b> extracted and routed to the OTP vault.' : (r.type === 'spam' ? 'Flagged for quarantine — do not tap any link.' : 'No code found and no spam signals. Keep in inbox.')) +
+          '</div></div>' +
+      '</div>' +
+      '<div class="ba-box">' +
+        '<div class="kv">' +
+          '<div class="kv-row"><span>sender</span><b>' + esc(r.msg.from) + '</b></div>' +
+          '<div class="kv-row"><span>type</span><b class="' + r.type + '">' + r.type + '</b></div>' +
+          '<div class="kv-row"><span>otp code</span><b class="' + (r.otp ? 'otp' : '') + '">' + (r.otp ? esc(r.otp) : '—') + '</b></div>' +
+          '<div class="kv-row"><span>forward rule</span><b>' + esc(r.action) + '</b></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ba-box">' +
+        '<div class="lbl"><span>Spam score</span><b>' + r.score + ' / 10</b></div>' +
+        '<div class="meter"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="hits">' + hitsHtml + '</div>' +
+      '</div>';
+  }
+
+  function renderRules(){
+    var seen = {}, rows = ['sender,type,action'];
+    RESULTS.forEach(function(r){
+      if (r.type === 'normal') return;
+      var key = r.msg.from + '|' + r.type;
+      if (seen[key]) return; seen[key] = true;
+      rows.push(r.msg.from + ',' + r.type + ',' + r.action);
+    });
+    $('rules-out').textContent = rows.join('\n');
+  }
+
+  function runScan(){
+    scanned = true;
+    RESULTS = MESSAGES.map(parseMessage);
+    var s = $('summary');
+    s.textContent = summaryLine();
+    s.classList.remove('idle');
+    renderInbox(); renderInspect(); renderRules();
+    toast('Scan complete · ' + summaryLine());
+  }
+  $('run-scan').addEventListener('click', runScan);
+  $('reset-scan').addEventListener('click', function(){
+    scanned = false; selected = RESULTS[0].msg.id;
+    var s = $('summary'); s.textContent = 'Idle · select a message or run the full scan'; s.classList.add('idle');
+    $('rules-out').textContent = 'Run the full scan to generate forward rules.';
+    renderInbox(); renderInspect();
+  });
+  $('copy-rules').addEventListener('click', function(){ copyText($('rules-out').textContent, 'forward-rules.csv copied'); });
+
+  /* ecosystem CSV explorer */
+  function renderEco(){
+    var q = $('eco-filter').value.trim().toLowerCase();
+    var sort = $('eco-sort').value;
+    var rows = REPOS.filter(function(r){ return r.name.toLowerCase().indexOf(q) !== -1 || r.tag.indexOf(q) !== -1; });
+    rows.sort(function(a,b){ return sort === 'name' ? a.name.localeCompare(b.name) : b.stars - a.stars; });
+    var max = Math.max.apply(null, REPOS.map(function(r){ return r.stars; }));
+    var box = $('eco-list'); $('eco-count').textContent = rows.length;
+    if (!rows.length) { box.innerHTML = '<p style="color:var(--muted);font-size:13.5px;margin:8px 0 0">No projects match “' + esc(q) + '”.</p>'; return; }
+    box.innerHTML = rows.map(function(r){
+      var idx = Math.round(40 + 58 * Math.sqrt(r.stars / max));
+      return '<div class="eco-row">' +
+        '<span class="eco-name" title="' + esc(r.name) + '">' + esc(r.name) + '</span>' +
+        '<span class="eco-bar"><i style="width:' + idx + '%"></i></span>' +
+        '<span class="eco-stars">★ ' + r.stars.toLocaleString('en-US') + '</span>' +
+        '<span class="eco-idx">idx ' + idx + '</span>' +
+      '</div>';
+    }).join('');
+  }
+  $('eco-filter').addEventListener('input', renderEco);
+  $('eco-sort').addEventListener('change', renderEco);
+
+  renderInbox();
+  renderInspect();
+  renderEco();
+})();
+</script>
+<div id="grp-pills" style="position:fixed;top:12px;right:16px;z-index:9999;display:flex;gap:8px;font-family:-apple-system,Segoe UI,sans-serif"><a href="https://t.me/DHSpojia" target="_blank" rel="noopener noreferrer" aria-label="Telegram group DHSpojia" style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#26A5E4;color:#fff;font-size:12px;font-weight:700;text-decoration:none">群组 DHSpojia</a><a href="https://t.me/YYshentou" target="_blank" rel="noopener noreferrer" aria-label="Telegram channel YYshentou" style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#0ea5e9;color:#fff;font-size:12px;font-weight:700;text-decoration:none">频道 YYshentou</a></div>
+</body>
+</html>
