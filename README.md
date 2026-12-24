@@ -12,50 +12,29 @@
 
 ---
 
-## What it does
+## What it is
 
-- OTP/verification-code extraction
-- Spam score with keyword rules
-- Forward-rule generator (CSV)
+**短信转发器 · SMS Forwarder** — monitor Android SMS, incoming calls and app notifications, and forward them by rules to other phones, email, webhooks, DingTalk / Feishu / WeCom bots, Bark, ServerChan, PushPlus and more.
+
+备机必备神器：不仅只转发短信，还能按指定规则转发到各种通道，并支持远程控制服务端与客户端。
+
+## What's inside
+
+- Rule-based forwarding — match by sender, keyword, regex, time window
+- Many out channels — SMS, email, webhook, DingTalk, Feishu, WeCom, Bark, ServerChan, PushPlus
+- Remote control — send SMS, query messages / call log / contacts / battery
+- Scheduled tasks and shortcuts for automation
 
 ## Quick start
 
 ```bash
 git clone https://github.com/zeeekh35k/sms
 cd sms
-pip install -r requirements.txt
-python -m sms scan
+python -m sms --help
 ```
-
-## Sample output
-
-```text
-12 messages | 3 OTP | 2 spam | top: +1 555 0100 (OTP)
-```
-
-## Ecosystem
-
-Top open-source projects in this space (bundled snapshot): novu (40,000★), SmsForwarder (29,000★), logto (15,000★), SMSBoom (15,000★), kratos (14,000★)
 
 ## FAQ
 
-**What can this SMS CLI do?** — Parse SMS exports, pull OTPs and flag spam.
-**Does it need a phone?** — No — works on a CSV export.
-**Is this investment advice?** — No. Educational use only.
-
-## Citation
-
-```bibtex
-@software{sms,
-  title = {SMS},
-  author = {zeeekh35k},
-  year = {2026},
-  url = {https://github.com/zeeekh35k/sms}
-}
-```
-
-Code: https://github.com/zeeekh35k/sms
-
-## Disclaimer
-
-Educational and informational use only.
+**What is this?** — A rule-based SMS / call / notification forwarder and automation toolkit for Android.
+**Does it need root?** — No — it works with accessibility / notification permissions.
+**Where are my messages sent?** — Only to the channels you configure; nothing leaves the device by default.
