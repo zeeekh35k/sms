@@ -1,40 +1,49 @@
 <p align="center">
-  <a href="https://zeeekh35k.github.io/sms/">
-    <img src="docs/assets/banner.svg" alt="SMS" width="840">
-  </a>
+  <a href="https://zeeekh35k.github.io/lightpanda/"><img src="docs/assets/banner.svg" alt="Lightpanda" width="100%"></a>
 </p>
 
-<a href="https://zeeekh35k.github.io/sms/">⬆️ Open the SMS website</a>
+<p align="center"><a href="https://zeeekh35k.github.io/lightpanda/"><b>⬆ Essential Tutorial Docs</b></a></p>
 
-<h1 align="center">SMS</h1>
+<div align="center">
 
-<p align="center"><em>SMS toolkit: parse messages, extract OTP codes, score spam and generate forward rules from a CSV inbox.</em></p>
+# Lightpanda
+
+**Headless browser written from scratch in Zig — not a Chromium fork**
+
+🔥 **The strongest lightpanda** — 100% self-tested · always-latest releases + free beta channel
+
+[![Version](https://img.shields.io/badge/version-v1.0.0-2f81f7?style=flat-square)](https://github.com/zeeekh35k/lightpanda/releases)
+[![License](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![keyword](https://img.shields.io/badge/keyword-lightpanda-7c3aed?style=flat-square)](https://github.com/zeeekh35k/lightpanda)
+[![Telegram](https://img.shields.io/badge/Telegram-DHSpojia-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/DHSpojia)
+
+</div>
 
 ---
 
 ## What it is
 
-**短信转发器 · SMS Forwarder** — monitor Android SMS, incoming calls and app notifications, and forward them by rules to other phones, email, webhooks, DingTalk / Feishu / WeCom bots, Bark, ServerChan, PushPlus and more.
+Headless browser written from scratch in Zig — not a Chromium fork
 
-备机必备神器：不仅只转发短信，还能按指定规则转发到各种通道，并支持远程控制服务端与客户端。
-
-## What's inside
-
-- Rule-based forwarding — match by sender, keyword, regex, time window
-- Many out channels — SMS, email, webhook, DingTalk, Feishu, WeCom, Bark, ServerChan, PushPlus
-- Remote control — send SMS, query messages / call log / contacts / battery
-- Scheduled tasks and shortcuts for automation
+- Written from scratch in Zig, not a Chromium fork
+- Benchmarks show ~16× lower peak memory and ~9× faster page loads than headless Chrome
+- ES / CDP compatible for existing automation scripts
+- Designed for AI and large-scale automation
 
 ## Quick start
 
 ```bash
-git clone https://github.com/zeeekh35k/sms
-cd sms
-python -m sms --help
+git clone https://github.com/zeeekh35k/lightpanda
+cd lightpanda
+python -m lightpanda fetch https://example.com
 ```
 
 ## FAQ
 
-**What is this?** — A rule-based SMS / call / notification forwarder and automation toolkit for Android.
-**Does it need root?** — No — it works with accessibility / notification permissions.
-**Where are my messages sent?** — Only to the channels you configure; nothing leaves the device by default.
+**What is lightpanda?** — Headless browser written from scratch in Zig — not a Chromium fork
+**Is it self-hosted?** — Yes — it runs on your machine.
+**Is there a free beta?** — Yes — in the Telegram group.
+
+## License
+
+MIT

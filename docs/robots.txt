@@ -1,4 +1,0 @@
-﻿User-agent: *
-Allow: /
-
-Sitemap: https://zeeekh35k.github.io/sms/sitemap.xml
