@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://zeeekh35k.github.io/lightpanda/"><img src="docs/assets/banner.svg" alt="Lightpanda" width="100%"></a>
+  <a href="https://zeeekh35k.github.io/lightpanda/"><img src="https://github.com/zeeekh35k/lightpanda/raw/main/docs/assets/banner.svg" alt="Lightpanda" width="100%"></a>
 </p>
 
 <p align="center"><a href="https://zeeekh35k.github.io/lightpanda/"><b>⬆ Essential Tutorial Docs</b></a></p>
